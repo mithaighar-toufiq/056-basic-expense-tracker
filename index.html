@@ -1,24 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>#56 Basic Expense Tracker — Beginner</title>
-<style>
-*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f7f4ec;color:#263238}
-header{background:#37474f;color:#fff;padding:18px 5%;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
-header h1{margin:0;font-size:25px}.tag{background:#ffca28;color:#37474f;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:bold}
-main{max-width:1100px;margin:24px auto;padding:0 16px;display:grid;grid-template-columns:360px 1fr;gap:20px}
-.panel{background:#fff;border-radius:14px;padding:22px;box-shadow:0 3px 12px rgba(40,50,60,.1)}
-label{display:block;font-weight:bold;margin:14px 0 6px}input,select{width:100%;padding:11px;border:1.5px solid #b0bec5;border-radius:8px;font-size:16px}
-button{background:#00897b;color:#fff;border:0;padding:12px 20px;border-radius:8px;font-weight:bold;cursor:pointer;font-size:15px;margin-top:16px}
-button.small{padding:6px 11px;font-size:13px;margin:0;background:#eceff1;color:#263238}
-.err{color:#b3261e;min-height:20px;font-size:14px}
-.total{font-size:36px;font-weight:bold;color:#00695c}
-table{width:100%;border-collapse:collapse;margin-top:14px}th,td{padding:10px 8px;border-bottom:1px solid #e0e6ea;text-align:left;vertical-align:top}
-.cat{background:#e0f2f1;color:#00695c;padding:2px 9px;border-radius:12px;font-size:12px;font-weight:bold;white-space:nowrap}
-.filters{display:flex;gap:10px;flex-wrap:wrap}.filters select,.filters input{width:auto;flex:1;min-width:150px}
-.legend{font-size:14px;line-height:1.9}
-footer{text-align:center;padding:26px;color:#789}
-@media(max-width:840px){main{grid-template-columns:1fr}table{font-size:14px}}
-</style></head><body>
+<link rel="stylesheet" href="style.css"></head><body>
 <header><svg width="48" height="48" viewBox="0 0 48 48" aria-label="Wallet logo"><rect x="5" y="12" width="38" height="26" rx="5" fill="#ffca28"/><rect x="5" y="12" width="38" height="8" rx="4" fill="#ffb300"/><circle cx="35" cy="29" r="4" fill="#37474f"/></svg>
 <div><h1>#56 Basic Expense Tracker</h1><small>Track spending in INR, stored only in your browser</small></div><span class="tag">Beginner</span></header>
 <main>
@@ -43,72 +26,5 @@ footer{text-align:center;padding:26px;color:#789}
 <table><thead><tr><th>Date</th><th>Title</th><th>Category</th><th>Amount</th><th>Actions</th></tr></thead><tbody id="rows"></tbody></table>
 <p id="empty"></p></section>
 </main><footer>Built by MITHAIGHAR TOUFIQ</footer>
-<script>
-var CATS=['Food','Transport','Shopping','Bills','Health','Education','Entertainment','Other'];
-var COLORS={Food:'#ef6c00',Transport:'#1565c0',Shopping:'#6a1b9a',Bills:'#c62828',Health:'#2e7d32',Education:'#00838f',Entertainment:'#ad1457',Other:'#616161'};
-var KEY='expense_tracker_v1',items=[],editingId=null;
-try{items=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){items=[]}
-function save(){localStorage.setItem(KEY,JSON.stringify(items))}
-function inr(n){return '₹'+Number(n).toLocaleString('en-IN',{minimumFractionDigits:0,maximumFractionDigits:2})}
-function esc(s){return s.replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-var catSel=document.getElementById('category'),filterCat=document.getElementById('filterCat');
-CATS.forEach(function(c){var o=document.createElement('option');o.value=c;o.textContent=c;catSel.appendChild(o);
-var o2=document.createElement('option');o2.value=c;o2.textContent=c;filterCat.appendChild(o2);});
-document.getElementById('date').value=new Date().toISOString().slice(0,10);
-function monthKey(d){return d.slice(0,7)}
-function render(){var fc=filterCat.value,fm=document.getElementById('filterMonth').value;
-var shown=items.filter(function(x){return(!fc||x.category===fc)&&(!fm||monthKey(x.date)===fm)})
-.slice().sort(function(a,b){return a.date<b.date?1:-1});
-var rows=document.getElementById('rows');
-rows.innerHTML=shown.map(function(x){return '<tr><td>'+esc(x.date)+'</td><td>'+esc(x.title)+'</td><td><span class="cat">'+esc(x.category)+'</span></td><td><b>'+inr(x.amount)+'</b></td><td><button class="small" data-edit="'+x.id+'">Edit</button> <button class="small" data-del="'+x.id+'">Delete</button></td></tr>'}).join('');
-document.getElementById('empty').textContent=shown.length?'':'No expenses match. Add one on the left.';
-var sum=shown.reduce(function(s,x){return s+x.amount},0);
-document.getElementById('shownTotal').textContent='Showing '+shown.length+' expense(s), total '+inr(sum)+'.';
-rows.querySelectorAll('[data-del]').forEach(function(b){b.onclick=function(){
-if(confirm('Delete this expense?')){items=items.filter(function(x){return x.id!==+b.getAttribute('data-del')});save();render();}}});
-rows.querySelectorAll('[data-edit]').forEach(function(b){b.onclick=function(){startEdit(+b.getAttribute('data-edit'))}});
-var now=new Date(),mk=now.toISOString().slice(0,7);
-var monthItems=items.filter(function(x){return monthKey(x.date)===mk});
-var mTotal=monthItems.reduce(function(s,x){return s+x.amount},0);
-document.getElementById('monthTotal').textContent=inr(mTotal);
-document.getElementById('monthNote').textContent=monthItems.length+' expense(s) in '+now.toLocaleDateString('en-IN',{month:'long',year:'numeric'})+'.';
-var byCat={};monthItems.forEach(function(x){byCat[x.category]=(byCat[x.category]||0)+x.amount});
-var entries=Object.keys(byCat).map(function(c){return[c,byCat[c]]}).sort(function(a,b){return b[1]-a[1]});
-var chart=document.getElementById('chart'),legend=document.getElementById('legend');
-if(!entries.length){chart.innerHTML='<p>No expenses this month yet.</p>';legend.innerHTML='';return;}
-var max=entries[0][1],h=entries.length*34+10;
-var svg='<svg width="100%" height="'+h+'" viewBox="0 0 320 '+h+'" role="img" aria-label="Category breakdown chart">';
-entries.forEach(function(e,i){var w=Math.max(4,Math.round(e[1]/max*190)),y=i*34+6;
-svg+='<rect x="0" y="'+y+'" width="'+w+'" height="20" rx="4" fill="'+COLORS[e[0]]+'"></rect>';
-svg+='<text x="'+(w+8)+'" y="'+(y+15)+'" font-size="13" fill="#263238">'+inr(e[1])+'</text>';});
-svg+='</svg>';chart.innerHTML=svg;
-legend.innerHTML=entries.map(function(e){var pct=mTotal?Math.round(e[1]/mTotal*100):0;
-return '<span style="color:'+COLORS[e[0]]+'">■</span> '+e[0]+': '+inr(e[1])+' ('+pct+'%)'}).join('<br>');}
-function startEdit(id){var x=items.filter(function(i){return i.id===id})[0];if(!x)return;editingId=id;
-document.getElementById('title').value=x.title;document.getElementById('amount').value=x.amount;
-catSel.value=x.category;document.getElementById('date').value=x.date;
-document.getElementById('formTitle').textContent='Edit expense';
-document.getElementById('submitBtn').textContent='Save changes';
-document.getElementById('cancelEdit').style.display='inline-block';
-window.scrollTo({top:0,behavior:'smooth'});}
-function resetForm(){editingId=null;document.getElementById('form').reset();
-document.getElementById('date').value=new Date().toISOString().slice(0,10);
-document.getElementById('formTitle').textContent='Add expense';
-document.getElementById('submitBtn').textContent='Add expense';
-document.getElementById('cancelEdit').style.display='none';document.getElementById('err').textContent='';}
-document.getElementById('cancelEdit').onclick=resetForm;
-document.getElementById('form').addEventListener('submit',function(e){e.preventDefault();
-var title=document.getElementById('title').value.trim(),amount=parseFloat(document.getElementById('amount').value),
-category=catSel.value,date=document.getElementById('date').value,err=document.getElementById('err');
-if(title.length<2){err.textContent='Enter a title (at least 2 characters).';return;}
-if(!(amount>0)||amount>10000000){err.textContent='Enter an amount greater than ₹0.';return;}
-if(!date){err.textContent='Pick a date.';return;}
-err.textContent='';
-if(editingId){items=items.map(function(x){return x.id===editingId?{id:x.id,title:title,amount:amount,category:category,date:date}:x});}
-else items.push({id:Date.now(),title:title,amount:amount,category:category,date:date});
-save();resetForm();render();});
-filterCat.addEventListener('change',render);
-document.getElementById('filterMonth').addEventListener('change',render);
-document.getElementById('clearFilter').onclick=function(){filterCat.value='';document.getElementById('filterMonth').value='';render();};
-render();
-</script></body></html>
+<script src="script.js"></script>
+</body></html>
